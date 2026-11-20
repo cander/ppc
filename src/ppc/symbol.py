@@ -49,11 +49,20 @@ class SymType(Enum):
     STRINGCONST = auto()
 
     # operators
-    COLON = auto()
-    BECOMES = auto()
     PERIOD = auto()
     MULOP = auto()
     ADDOP = auto()
+    RELOP = auto()
+    LPARENT = auto()
+    RPARENT = auto()
+    LBRACK = auto()
+    RBRACK = auto()
+    COMMA = auto()
+    SEMECOLON = auto()
+    ARROW = auto()
+    COLON = auto()
+    BECOMES = auto()
+
 
 # map reserve words to SymTypes
 # This is basically handled with a small, fancy data structure at
@@ -151,6 +160,6 @@ class Symbol:
         return f"Symbol({self.str_value}, {self.type}, {self.actual_value})"
 
 class OperatorSymbol(Symbol):
-    def __init__(self, str_value: str, type: SymType, operator: Operator):
+    def __init__(self, str_value: str, type: SymType, operator=Operator.NOOP):
         super().__init__(str_value, type)
         self.operator = operator

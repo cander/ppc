@@ -246,3 +246,21 @@ class TestLexerSymbols:
         sy = l.insymbol()
         assert sy.type == SymType.ADDOP
         assert sy.operator == Operator.MINUS
+
+    def test_less_than(self):
+        l = Lexer(LexerInput(io.StringIO("< ")))
+        sy = l.insymbol()
+        assert sy.type == SymType.RELOP
+        assert sy.operator == Operator.LTOP
+
+    def test_not_equal(self):
+        l = Lexer(LexerInput(io.StringIO("<> ")))
+        sy = l.insymbol()
+        assert sy.type == SymType.RELOP
+        assert sy.operator == Operator.NEOP
+
+    def test_less_than_equal(self):
+        l = Lexer(LexerInput(io.StringIO("<= ")))
+        sy = l.insymbol()
+        assert sy.type == SymType.RELOP
+        assert sy.operator == Operator.LEOP

@@ -102,8 +102,14 @@ class Lexer:
         elif ch == "'":
             return self.string_or_character_literal()
         # operators/symbols - special characters
-        elif ch in ':.+ - */)=,[]^;':
+        elif ch in ':.+ - */)=,[]^;<>':
             return self.symbol_operator(ch)
+        else:
+            # not sure if this is the right way to handle this
+            self.error(200) # unknown character
+            self.nextch() # skip the character
+            print(f"insymbol: Unexpected character: {ch} found")
+            return None
 
     def skip_whitespace(self):
         while self.current_char() in [' ', '\t'] or \
@@ -194,18 +200,27 @@ class Lexer:
                 ch = self.nextch()
                 if ch == '=':
                     self.nextch() # swallow the '='
-                    return OperatorSymbol(":=", SymType.BECOMES, Operator.NOOP)
+                    return OperatorSymbol(":=", SymType.BECOMES)
                 else:
-                    return OperatorSymbol(":", SymType.COLON, Operator.NOOP)
+                    return OperatorSymbol(":", SymType.COLON)
             # period
             case '.':
                 ch= self.nextch()
                 if ch == '.':
                     # for some reason, .. is colon
-                    return OperatorSymbol(":", SymType.COLON, Operator.NOOP)
+                    return OperatorSymbol(":", SymType.COLON)
                 else:
-                    return OperatorSymbol(".", SymType.PERIOD, Operator.NOOP)
+                    return OperatorSymbol(".", SymType.PERIOD)
             # less than
+            case '<':
+                ch = self.nextch()
+                sy = SymType.RELOP
+                if ch == '=':
+                    return OperatorSymbol("<=", sy, Operator.LEOP)
+                elif ch == '>':
+                    return OperatorSymbol("<=", sy, Operator.NEOP)
+                else:
+                    return OperatorSymbol("<=", sy, Operator.LTOP)
             # greater than
             # lparen
             # special
