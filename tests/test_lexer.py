@@ -66,6 +66,7 @@ class TestLexerInput:
         assert l.at_eol == False
 
 
+
 class TestLexer:
     # need more testing of nextch?
     def test_nextch_end_of_line(self):
@@ -127,6 +128,21 @@ class TestLexer:
         sy = l.keyword_or_ident()
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "ify"
+
+    def test_skip_comments(self):
+        li = LexerInput(io.StringIO("a (*comment*) b(*x*)c"))
+        l = Lexer(li)
+        sy = l.insymbol()
+        assert sy.type == SymType.IDENTIFIER
+        assert sy.str_value == "a"
+
+        sy = l.insymbol()
+        assert sy.type == SymType.IDENTIFIER
+        assert sy.str_value == "b"
+
+        sy = l.insymbol()
+        assert sy.type == SymType.IDENTIFIER
+        assert sy.str_value == "c"
 
     def test_simple_string(self):
         l = Lexer(LexerInput(io.StringIO("'hello'")))

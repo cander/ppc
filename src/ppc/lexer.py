@@ -71,6 +71,10 @@ class Lexer:
             self.print_errors()
             self.lexer_input.process_eol()
 
+        if self.at_eof():
+            print(f"     *** EOF encountered at line {self.lexer_input.line_number}, column {self.lexer_input.column_position}")
+            return ''
+
         return self.lexer_input.nextch()
 
     def current_char(self):
@@ -79,18 +83,22 @@ class Lexer:
     def at_eol(self) -> bool:
         return self.lexer_input.at_eol
 
+    def at_eof(self) -> bool:
+        return self.lexer_input.at_eof
+
     def peekch(self):
         return self.lexer_input.peekch()
 
     # https://homepages.cwi.nl/~steven/pascal/book/1lexical.html#insymbol
     def insymbol(self) -> Symbol:
         self.skip_whitespace()
-        # check for EOF here?
+        # check for EOF here? Probably
+        if self.at_eof():
+            return None
 
         # classify
         # see https://homepages.cwi.nl/~steven/pascal/book/9program.html#chartypes
         ch = self.current_char()
-        # print(f'insymbol starting at (after skipping whitespace): \'{ch}\'')
         if ch.isalpha():
             sym = self.keyword_or_ident()
             # just return?
@@ -112,9 +120,26 @@ class Lexer:
             return None
 
     def skip_whitespace(self):
-        while self.current_char() in [' ', '\t'] or \
-            self.at_eol():
-            self.nextch()
+        while not self.at_eof():
+            if self.current_char() in [' ', '\t'] or self.at_eol():
+                self.nextch()
+            elif self.current_char() == '(' and self.peekch() == '*':
+                self.skip_comment()
+            else:
+                # not whitespace or a comment - done
+                return
+
+    # Current character is '(' and we see '*' up next - find the closing
+    def skip_comment(self):
+        self.nextch()     # swallow (
+        self.nextch()     # swallow *
+        while not self.at_eof():
+            # we could look for options in comments
+            # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p373
+            if self.nextch() == '*' and self.peekch() == ')':
+                self.nextch()     # swallow *
+                self.nextch()     # swallow )
+                return
 
     # Record an error based on the error number.  The error numbers are defined in the Pascal standard.
     # Not sure if this needs to be visible outside of th lexer.
