@@ -66,11 +66,14 @@ class TestLexerInput:
         assert l.at_eol == False
 
 
+# Construct Lexer from a string
+def lexer(str):
+    return Lexer(LexerInput(io.StringIO(str)))
 
 class TestLexer:
     # need more testing of nextch?
     def test_nextch_end_of_line(self):
-        l = Lexer(LexerInput(io.StringIO("a\nb")))
+        l = lexer("a\nb")
         assert l.at_eol() == False
         assert l.nextch() == 'a'
 
@@ -93,7 +96,7 @@ class TestLexer:
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "cat"
 
-        li.nextch()   # kinda lame
+        li.nextch()   # kinda lame that we reach into li to advance
 
         sy = l.keyword_or_ident()
         assert sy.type == SymType.IFSY
@@ -130,8 +133,7 @@ class TestLexer:
         assert sy.str_value == "ify"
 
     def test_skip_comments(self):
-        li = LexerInput(io.StringIO("a (*comment*) b(*x*)c"))
-        l = Lexer(li)
+        l = lexer("a (*comment*) b(*x*)c")
         sy = l.insymbol()
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "a"
@@ -145,38 +147,38 @@ class TestLexer:
         assert sy.str_value == "c"
 
     def test_simple_string(self):
-        l = Lexer(LexerInput(io.StringIO("'hello'")))
+        l = lexer("'hello'")
         sy = l.insymbol()
         assert sy.type == SymType.STRINGCONST
         assert sy.str_value == "hello"
 
     def test_string_with_embedded_quotes(self):
-        l = Lexer(LexerInput(io.StringIO("'''hello'''")))
+        l = lexer("'''hello'''")
         sy = l.insymbol()
         assert sy.type == SymType.STRINGCONST
         assert sy.str_value == "'hello'"
 
     def test_unclosed_string(self):
-        l = Lexer(LexerInput(io.StringIO("'hello")))
+        l = lexer("'hello")
         sy = l.insymbol()
         assert sy is None
         assert l.error_count() > 0  # could test error number
 
     def test_empty_string(self):
-        l = Lexer(LexerInput(io.StringIO("''")))
+        l = lexer("''")
         sy = l.insymbol()
         assert sy is None
         assert l.error_count() > 0
 
     def test_integer_literal(self):
-        l = Lexer(LexerInput(io.StringIO("12345 ")))
+        l = lexer("12345 ")
         sy = l.insymbol()
         assert sy.type == SymType.INTCONST
         assert sy.str_value == "12345"
         assert sy.actual_value == 12345
 
     def test_integer_literal_in_range(self):
-        l = Lexer(LexerInput(io.StringIO("12..34 ")))
+        l = lexer("12..34 ")
         sy = l.insymbol()
         assert sy.type == SymType.INTCONST
         assert sy.str_value == "12"
@@ -186,7 +188,7 @@ class TestLexer:
         assert l.peekch() == '.'
 
     def test_real_literal(self):
-        l = Lexer(LexerInput(io.StringIO("123.45 67. ")))
+        l = lexer("123.45 67. ")
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST
         assert sy.str_value == "123.45"
@@ -198,7 +200,7 @@ class TestLexer:
         assert l.error_count() == 1
 
     def test_real_literal_with_exponent(self):
-        l = Lexer(LexerInput(io.StringIO("123.45e-6 67e+3  13e  66.6e+ ")))
+        l = lexer("123.45e-6 67e+3  13e  66.6e+ ")
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST
         assert sy.str_value == "123.45e-6"
@@ -220,70 +222,70 @@ class TestLexer:
 from ppc.symbol import Operator, OperatorSymbol, SymType
 class TestLexerSymbols:
     def test_colon(self):
-        l = Lexer(LexerInput(io.StringIO(": ")))
+        l = lexer(": ")
         sy = l.insymbol()
         assert sy.type == SymType.COLON
 
     def test_colon_equals(self):
-        l = Lexer(LexerInput(io.StringIO(":= ")))
+        l = lexer(":= ")
         sy = l.insymbol()
         assert sy.type == SymType.BECOMES   
 
     def test_dot_dot_range(self):
-        l = Lexer(LexerInput(io.StringIO(".. ")))
+        l = lexer(".. ")
         sy = l.insymbol()
         assert sy.type == SymType.COLON
 
     def test_dot_something_else(self):
-        l = Lexer(LexerInput(io.StringIO(".x ")))
+        l = lexer(".x ")
         sy = l.insymbol()
         assert sy.type == SymType.PERIOD
 
     def test_star(self):
-        l = Lexer(LexerInput(io.StringIO("* ")))
+        l = lexer("* ")
         sy = l.insymbol()
         assert sy.type == SymType.MULOP
         assert sy.operator == Operator.MUL
 
     def test_slash(self):
-        l = Lexer(LexerInput(io.StringIO("/ ")))
+        l = lexer("/ ")
         sy = l.insymbol()
         assert sy.type == SymType.MULOP
         assert sy.operator == Operator.RDIV
 
     def test_plus(self):
-        l = Lexer(LexerInput(io.StringIO("+ ")))
+        l = lexer("+ ")
         sy = l.insymbol()
         assert sy.type == SymType.ADDOP
         assert sy.operator == Operator.PLUS
 
     def test_minus(self):
-        l = Lexer(LexerInput(io.StringIO("- ")))
+        l = lexer("- ")
         sy = l.insymbol()
         assert sy.type == SymType.ADDOP
         assert sy.operator == Operator.MINUS
 
     def test_less_than(self):
-        l = Lexer(LexerInput(io.StringIO("< ")))
+        l = lexer("< ")
         sy = l.insymbol()
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.LTOP
 
     def test_not_equal(self):
-        l = Lexer(LexerInput(io.StringIO("<> ")))
+        l = lexer("<> ")
         sy = l.insymbol()
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.NEOP
 
     def test_less_than_equal(self):
-        l = Lexer(LexerInput(io.StringIO("<= ")))
+        l = lexer("<= ")
         sy = l.insymbol()
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.LEOP
 
 
     def test_greater_than(self):
-        l = Lexer(LexerInput(io.StringIO("> >= ")))
+        l = lexer("> >= ")
         sy = l.insymbol()
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.GTOP
