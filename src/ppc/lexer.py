@@ -110,6 +110,8 @@ class Lexer:
         elif ch == "'":
             return self.string_or_character_literal()
         # operators/symbols - special characters
+        # want to find left paren but we don't need to worry about comments
+        # maybe handle that below
         elif ch in ':.+ - */)=,[]^;<>':
             return self.symbol_operator(ch)
         else:
@@ -247,6 +249,14 @@ class Lexer:
                 else:
                     return OperatorSymbol("<=", sy, Operator.LTOP)
             # greater than
+            case '>':
+                ch = self.nextch()
+                sy = SymType.RELOP
+                if ch == '=':
+                    self.nextch() # swallow the '='
+                    return OperatorSymbol(">=", sy, Operator.GEOP)
+                else:
+                    return OperatorSymbol(">", sy, Operator.GTOP)
             # lparen
             # special
             case _:

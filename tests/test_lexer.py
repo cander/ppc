@@ -280,3 +280,14 @@ class TestLexerSymbols:
         sy = l.insymbol()
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.LEOP
+
+
+    def test_greater_than(self):
+        l = Lexer(LexerInput(io.StringIO("> >= ")))
+        sy = l.insymbol()
+        assert sy.type == SymType.RELOP
+        assert sy.operator == Operator.GTOP
+
+        sy = l.insymbol()
+        assert sy.type == SymType.RELOP
+        assert sy.operator == Operator.GEOP

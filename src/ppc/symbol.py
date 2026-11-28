@@ -58,10 +58,11 @@ class SymType(Enum):
     LBRACK = auto()
     RBRACK = auto()
     COMMA = auto()
-    SEMECOLON = auto()
+    SEMICOLON = auto()
     ARROW = auto()
     COLON = auto()
     BECOMES = auto()
+    OTHERSY = auto()
 
 
 # map reserve words to SymTypes
@@ -106,6 +107,7 @@ reserve_to_sym = {
     'procedure': SymType.PROCEDURESY,
 }
 
+# Same as ssy array - https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p3858
 character_to_sym = {
     # ssy['+'] := addop ;   ssy['-'] := addop;    ssy['*'] := mulop;
     #        ssy['/'] := mulop ;   ssy['('] := lparent;  ssy[')'] := rparent;
@@ -114,10 +116,25 @@ character_to_sym = {
     #        ssy['['] := lbrack ;  ssy[']'] := rbrack;   ssy[':'] := colon;
     #        ssy['^'] := arrow ;   ssy['<'] := relop;    ssy['>'] := relop;
     #        ssy[';'] := semicolon;
-    '*': SymType.MULOP,
-    '/': SymType.MULOP,
     '+': SymType.ADDOP,
     '-': SymType.ADDOP,
+    '*': SymType.MULOP,
+    '/': SymType.MULOP,
+    '()': SymType.LPARENT,
+    ')': SymType.RPARENT,
+    '$': SymType.OTHERSY,
+    '=': SymType.RELOP,
+    ' ': SymType.OTHERSY,
+    ',': SymType.COMMA,
+    '.': SymType.PERIOD,
+    "'": SymType.OTHERSY,
+    '[': SymType.LBRACK,
+    ']': SymType.RBRACK,
+    ':': SymType.COLON,
+    '^': SymType.ARROW,
+    '<': SymType.RELOP,
+    '>': SymType.RELOP,
+    ';': SymType.SEMICOLON,
 }
 
 class Operator(Enum):
@@ -138,7 +155,7 @@ class Operator(Enum):
     ANDOP = auto()
     MINUS = auto()
 
-# Todo: map from character to Operator
+# same as rop array - https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p3873
 character_to_operator = {
     '*' : Operator.MUL,
     '/' : Operator.RDIV,
