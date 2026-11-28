@@ -120,7 +120,7 @@ character_to_sym = {
     '-': SymType.ADDOP,
     '*': SymType.MULOP,
     '/': SymType.MULOP,
-    '()': SymType.LPARENT,
+    '(': SymType.LPARENT,
     ')': SymType.RPARENT,
     '$': SymType.OTHERSY,
     '=': SymType.RELOP,
@@ -155,7 +155,7 @@ class Operator(Enum):
     ANDOP = auto()
     MINUS = auto()
 
-# same as rop array - https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p3873
+# same as sop array - https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p3873
 character_to_operator = {
     '*' : Operator.MUL,
     '/' : Operator.RDIV,

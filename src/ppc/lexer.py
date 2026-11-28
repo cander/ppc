@@ -112,7 +112,7 @@ class Lexer:
         # operators/symbols - special characters
         # want to find left paren but we don't need to worry about comments
         # maybe handle that below
-        elif ch in ':.+ - */)=,[]^;<>':
+        elif ch in ':.+ - */()=,[]^;<>':
             return self.symbol_operator(ch)
         else:
             # not sure if this is the right way to handle this
@@ -258,6 +258,10 @@ class Lexer:
                 else:
                     return OperatorSymbol(">", sy, Operator.GTOP)
             # lparen
+            case '(':
+                # could this be handled with character_to_sym and character_to_operator? 
+                ch = self.nextch()
+                return OperatorSymbol("(", SymType.LPARENT)
             # special
             case _:
                 # could check for unknown/failed look ups

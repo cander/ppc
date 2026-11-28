@@ -283,7 +283,6 @@ class TestLexerSymbols:
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.LEOP
 
-
     def test_greater_than(self):
         l = lexer("> >= ")
         sy = l.insymbol()
@@ -293,3 +292,8 @@ class TestLexerSymbols:
         sy = l.insymbol()
         assert sy.type == SymType.RELOP
         assert sy.operator == Operator.GEOP
+
+    def test_lparen(self):
+        l = lexer("(8 ")
+        sy = l.insymbol()
+        assert sy.type == SymType.LPARENT
