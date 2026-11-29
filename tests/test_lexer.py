@@ -220,6 +220,16 @@ class TestLexer:
         assert l.error_count() == 2
 
 from ppc.symbol import Operator, OperatorSymbol, SymType
+def checksymop(sy, expected_type, expected_operator):
+    __tracebackhide__ = True
+    if sy is None:
+        pytest.fail(f"Expected symbol type {expected_type}, but got no symbol") 
+    if not sy.type == expected_type:
+        pytest.fail(f"Expected symbol type {expected_type}, but got {sy.type} for symbol {sy.str_value}")
+    # not testing for OperatorSymbol, but we could if we wanted to
+    if not sy.operator == expected_operator:
+        pytest.fail(f"Expected operator {expected_operator}, but got {sy.operator} for symbol {sy.str_value}")
+
 class TestLexerSymbols:
     def test_colon(self):
         l = lexer(": ")
@@ -244,64 +254,52 @@ class TestLexerSymbols:
     def test_star(self):
         l = lexer("* ")
         sy = l.insymbol()
-        assert sy.type == SymType.MULOP
-        assert sy.operator == Operator.MUL
+        checksymop(sy, SymType.MULOP, Operator.MUL)
 
     def test_slash(self):
         l = lexer("/ ")
         sy = l.insymbol()
-        assert sy.type == SymType.MULOP
-        assert sy.operator == Operator.RDIV
+        checksymop(sy, SymType.MULOP, Operator.RDIV)
 
     def test_plus(self):
         l = lexer("+ ")
         sy = l.insymbol()
-        assert sy.type == SymType.ADDOP
-        assert sy.operator == Operator.PLUS
+        checksymop(sy, SymType.ADDOP, Operator.PLUS)
 
     def test_minus(self):
         l = lexer("- ")
         sy = l.insymbol()
-        assert sy.type == SymType.ADDOP
-        assert sy.operator == Operator.MINUS
+        checksymop(sy, SymType.ADDOP, Operator.MINUS)
 
     def test_less_than(self):
         l = lexer("< ")
         sy = l.insymbol()
-        assert sy.type == SymType.RELOP
-        assert sy.operator == Operator.LTOP
+        checksymop(sy, SymType.RELOP, Operator.LTOP)
 
     def test_not_equal(self):
         l = lexer("<> ")
         sy = l.insymbol()
-        assert sy.type == SymType.RELOP
-        assert sy.operator == Operator.NEOP
+        checksymop(sy, SymType.RELOP, Operator.NEOP)
 
     def test_less_than_equal(self):
         l = lexer("<= ")
         sy = l.insymbol()
-        assert sy.type == SymType.RELOP
-        assert sy.operator == Operator.LEOP
+        checksymop(sy, SymType.RELOP, Operator.LEOP)
 
     def test_greater_than(self):
         l = lexer("> >= ")
         sy = l.insymbol()
-        assert sy.type == SymType.RELOP
-        assert sy.operator == Operator.GTOP
+        checksymop(sy, SymType.RELOP, Operator.GTOP)
 
         sy = l.insymbol()
-        assert sy.type == SymType.RELOP
-        assert sy.operator == Operator.GEOP
+        checksymop(sy, SymType.RELOP, Operator.GEOP)
 
     def test_lparen(self):
         l = lexer("(8 ")
         sy = l.insymbol()
-        assert sy.type == SymType.LPARENT
-        assert sy.operator == Operator.NOOP
-
+        checksymop(sy, SymType.LPARENT, Operator.NOOP)
 
     def test_rparen(self):
         l = lexer(") ")
         sy = l.insymbol()
-        assert sy.type == SymType.RPARENT
-        assert sy.operator == Operator.NOOP
+        checksymop(sy, SymType.RPARENT, Operator.NOOP)

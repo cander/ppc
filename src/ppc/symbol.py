@@ -165,7 +165,7 @@ character_to_operator = {
     '<' : Operator.LTOP,
     '>' : Operator.GTOP,
     '(' : Operator.NOOP,
-    ')' : Operator.NOOP
+    ')' : Operator.NOOP,
 }
 
 class Symbol:
