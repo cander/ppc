@@ -297,3 +297,11 @@ class TestLexerSymbols:
         l = lexer("(8 ")
         sy = l.insymbol()
         assert sy.type == SymType.LPARENT
+        assert sy.operator == Operator.NOOP
+
+
+    def test_rparen(self):
+        l = lexer(") ")
+        sy = l.insymbol()
+        assert sy.type == SymType.RPARENT
+        assert sy.operator == Operator.NOOP

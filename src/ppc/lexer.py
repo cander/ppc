@@ -245,9 +245,9 @@ class Lexer:
                 if ch == '=':
                     return OperatorSymbol("<=", sy, Operator.LEOP)
                 elif ch == '>':
-                    return OperatorSymbol("<=", sy, Operator.NEOP)
+                    return OperatorSymbol("<>", sy, Operator.NEOP)
                 else:
-                    return OperatorSymbol("<=", sy, Operator.LTOP)
+                    return OperatorSymbol("<", sy, Operator.LTOP)
             # greater than
             case '>':
                 ch = self.nextch()
@@ -257,17 +257,11 @@ class Lexer:
                     return OperatorSymbol(">=", sy, Operator.GEOP)
                 else:
                     return OperatorSymbol(">", sy, Operator.GTOP)
-            # lparen
-            case '(':
-                # could this be handled with character_to_sym and character_to_operator? 
-                ch = self.nextch()
-                return OperatorSymbol("(", SymType.LPARENT)
-            # special
+            # special and lparen
             case _:
-                # could check for unknown/failed look ups
-                # in theory, we only get here for a valid symbol character
-                sy = character_to_sym.get(ch)
-                op = character_to_operator.get(ch)
+                # if either lookup fails we'lll get KeyError, which means a bug
+                sy = character_to_sym[ch]
+                op = character_to_operator[ch]
                 return OperatorSymbol(ch, sy, op)
                 # print(f"Unexpected character: {ch} found in symb_operator")
 
