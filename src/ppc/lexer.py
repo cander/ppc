@@ -58,6 +58,7 @@ class LexerInput:
 # at some point, just import *
 # from ppc.symbol import Symbol, SymType, reserve_to_sym, character_to_sym, character_to_operator
 from ppc.symbol import *
+from ppc.errors import ERRORS
 
 class Lexer:
     def __init__(self, lexer_input):
@@ -144,11 +145,11 @@ class Lexer:
                 return
 
     # Record an error based on the error number.  The error numbers are defined in the Pascal standard.
-    # Not sure if this needs to be visible outside of th lexer.
+    # TODO: move this out of the Lexer for use by the reset of the compiler
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p338
     def error(self, ferrnr: int):
-        # print(f"Error {ferrnr} at line {self.lexer_input.line_number}, column {self.lexer_input.column_position}")
-        # currently just use tuple - could be a class
+        # currently just use a tuple to capture an error - could be a class.
+        # We're allowing errors to grow unbounded rather than limit to 10
         self.errors.append((ferrnr, self.lexer_input.line_number, self.lexer_input.column_position))
 
     def error_count(self) -> int:
@@ -157,7 +158,10 @@ class Lexer:
 
     def print_errors(self):
         for err in self.errors:
-            print(f"Error {err[0]} at line {err[1]}, column {err[2]}")
+            if err[0] in ERRORS:
+                print(f"    {ERRORS[err[0]]} at line {err[1]}, column {err[2]}")
+            else:
+                print(f"    Unknown error {err[0]} at line {err[1]}, column {err[2]}")
         self.errors = []
 
     # get a keyword or identifier after seeing a letter
