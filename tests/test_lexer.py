@@ -72,6 +72,19 @@ def lexer(str):
     ppc.errors.reset_error_list()  # reset errors before creating a new lexer
     return Lexer(LexerInput(io.StringIO(str)))
 
+def errors_as_set():
+    errs = [e[0] for e in ppc.errors.get_error_list()]
+    return set(errs)
+
+def checkerror(expected_error):
+    __tracebackhide__ = True
+    if ppc.errors.error_count() == 0:
+        pytest.fail(f"Expected to find error {expected_error}, but found no errors")
+    err_set = errors_as_set()
+    if expected_error not in err_set:
+        pytest.fail(f"Expected to find error {expected_error}, but found errors {err_set
+                                                                                 }")
+
 class TestLexer:
     # need more testing of nextch?
     def test_nextch_end_of_line(self):
@@ -165,13 +178,13 @@ class TestLexer:
         l = lexer("'hello")
         sy = l.insymbol()
         assert sy is None
-        assert ppc.errors.error_count() > 0
+        checkerror(202)  # string constant must not exceed source line
 
     def test_empty_string(self):
         l = lexer("''")
         sy = l.insymbol()
         assert sy is None
-        assert ppc.errors.error_count() > 0
+        checkerror(205)  # zero-length string
 
     def test_integer_literal(self):
         l = lexer("12345 ")
@@ -200,7 +213,7 @@ class TestLexer:
         # must include a digit after the decimal point to be a real number
         sy = l.insymbol()
         assert sy is None
-        assert ppc.errors.error_count() == 1
+        checkerror(201)  # error in real constant
 
     def test_real_literal_with_exponent(self):
         l = lexer("123.45e-6 67e+3  13e  66.6e+ ")
@@ -214,15 +227,17 @@ class TestLexer:
         assert sy.str_value == "67e+3"
         assert sy.actual_value == 67000
 
+        # 13e
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST  # details of real are undefined,
-        assert ppc.errors.error_count() == 1
+        checkerror(201)  # error in real constant
 
+        # 66.6e+
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST  # details of real are undefined,
-        assert ppc.errors.error_count() == 2
+        assert ppc.errors.error_count() == 2 # same error no
 
-from ppc.symbol import Operator, OperatorSymbol, SymType
+from ppc.symbol import Operator, SymType
 def checksymop(sy, expected_type, expected_operator):
     __tracebackhide__ = True
     if sy is None:
