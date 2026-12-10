@@ -133,3 +133,34 @@ errors = {
 }
 
 ERRORS = errors
+
+# this is updated by the lexer occastionally.
+last_column = 0
+
+# maybe this whole interface should be an object that can be injected
+error_list = []
+
+# Record an error
+# https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p338
+def error(ferrnr: int, column_position: int):
+    if column_position is not None:
+        last_column = column_position
+    # currently just use a tuple to capture an error - could be a class.
+    # We're allowing errors in a line to grow unbounded rather than limit to 10
+    error_list.append((ferrnr, last_column))
+
+# maybe only useful for testing
+def error_count() -> int:
+    return len(error_list)
+
+def get_error_list() -> list:
+    return error_list
+
+def reset_error_list():
+    global last_column
+    last_column = 0
+    error_list.clear()
+
+def update_last_column(column_position: int):
+    global last_column
+    last_column = column_position

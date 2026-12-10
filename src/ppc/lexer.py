@@ -58,12 +58,11 @@ class LexerInput:
 # at some point, just import *
 # from ppc.symbol import Symbol, SymType, reserve_to_sym, character_to_sym, character_to_operator
 from ppc.symbol import *
-from ppc.errors import ERRORS
+import ppc.errors as errors
 
 class Lexer:
     def __init__(self, lexer_input):
         self.lexer_input = lexer_input
-        self.errors = []
 
     # wrappers around FileInput to reduce Demeter violations
     def nextch(self):
@@ -71,6 +70,7 @@ class Lexer:
             # maybe we want our own process_eol method?
             self.print_errors()
             self.lexer_input.process_eol()
+            errors.reset_error_list()
 
         if self.at_eof():
             print(f"     *** EOF encountered at line {self.lexer_input.line_number}, column {self.lexer_input.column_position}")
@@ -97,7 +97,11 @@ class Lexer:
         if self.at_eof():
             return None
 
-        # classify
+        # try to keep context for errors that happen. The original code
+        # has a glboal call chcnt. We're restricted outside the lexer
+        errors.update_last_column(self.lexer_input.column_position)
+
+        # classify the token
         # see https://homepages.cwi.nl/~steven/pascal/book/9program.html#chartypes
         ch = self.current_char()
         if ch.isalpha():
@@ -144,25 +148,17 @@ class Lexer:
                 self.nextch()     # swallow )
                 return
 
-    # Record an error based on the error number.  The error numbers are defined in the Pascal standard.
-    # TODO: move this out of the Lexer for use by the reset of the compiler
-    # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p338
     def error(self, ferrnr: int):
-        # currently just use a tuple to capture an error - could be a class.
-        # We're allowing errors to grow unbounded rather than limit to 10
-        self.errors.append((ferrnr, self.lexer_input.line_number, self.lexer_input.column_position))
+        errors.error(ferrnr, self.lexer_input.column_position)
 
-    def error_count(self) -> int:
-        # maybe only used for testing
-        return len(self.errors)
-
-    def print_errors(self):
-        for err in self.errors:
-            if err[0] in ERRORS:
-                print(f"    {ERRORS[err[0]]} at line {err[1]}, column {err[2]}")
+    def print_errors(self) -> None:
+        lineno = self.lexer_input.line_number
+        for errno, column in errors.get_error_list():
+            if errno in errors.ERRORS:
+                msg = errors.ERRORS[errno]
+                print(f">>    {msg} at line {lineno}, column {column}")
             else:
-                print(f"    Unknown error {err[0]} at line {err[1]}, column {err[2]}")
-        self.errors = []
+                print(f">>    Unknown error {errno} at line {lineno}, column {column}")
 
     # get a keyword or identifier after seeing a letter
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p408

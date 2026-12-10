@@ -1,6 +1,6 @@
-import pytest
-from ppc.lexer import Lexer, LexerInput
 
+from ppc.lexer import Lexer, LexerInput
+import pytest
 import io
 
 class TestLexerInput:
@@ -67,7 +67,9 @@ class TestLexerInput:
 
 
 # Construct Lexer from a string
+import ppc.errors
 def lexer(str):
+    ppc.errors.reset_error_list()  # reset errors before creating a new lexer
     return Lexer(LexerInput(io.StringIO(str)))
 
 class TestLexer:
@@ -77,15 +79,16 @@ class TestLexer:
         assert l.at_eol() == False
         assert l.nextch() == 'a'
 
-        l.error(123)
-        assert l.error_count() == 1
+        l.error(174)
+        l.error(666)  # not a real error, but just to test that we can record multiple errors
+        assert ppc.errors.error_count() == 2
 
         l.nextch()  # don't care about returned character
         assert l.at_eol() == True
 
         # next call will clear at_eol and reset the errors
         assert l.nextch() == 'b'
-        assert l.error_count() == 0
+        assert ppc.errors.error_count() == 0
         assert l.at_eol() == False
 
     def test_keyword_or_ident(self):
@@ -162,13 +165,13 @@ class TestLexer:
         l = lexer("'hello")
         sy = l.insymbol()
         assert sy is None
-        assert l.error_count() > 0  # could test error number
+        assert ppc.errors.error_count() > 0
 
     def test_empty_string(self):
         l = lexer("''")
         sy = l.insymbol()
         assert sy is None
-        assert l.error_count() > 0
+        assert ppc.errors.error_count() > 0
 
     def test_integer_literal(self):
         l = lexer("12345 ")
@@ -197,7 +200,7 @@ class TestLexer:
         # must include a digit after the decimal point to be a real number
         sy = l.insymbol()
         assert sy is None
-        assert l.error_count() == 1
+        assert ppc.errors.error_count() == 1
 
     def test_real_literal_with_exponent(self):
         l = lexer("123.45e-6 67e+3  13e  66.6e+ ")
@@ -213,11 +216,11 @@ class TestLexer:
 
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST  # details of real are undefined,
-        assert l.error_count() == 1
+        assert ppc.errors.error_count() == 1
 
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST  # details of real are undefined,
-        assert l.error_count() == 2
+        assert ppc.errors.error_count() == 2
 
 from ppc.symbol import Operator, OperatorSymbol, SymType
 def checksymop(sy, expected_type, expected_operator):
