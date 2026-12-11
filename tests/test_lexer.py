@@ -68,7 +68,7 @@ class TestLexerInput:
 
 # Construct Lexer from a string
 import ppc.errors
-from tests.test_helpers import check_error
+from test_helpers import check_error
 
 def lexer(str):
     ppc.errors.reset_error_list()  # reset errors before creating a new lexer

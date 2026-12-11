@@ -45,13 +45,21 @@ class Display:
         else:
             self.sections[self.top][id.name] = id
 
+    # Search for an Id in all of the sections of the display.
+    # Returns a special undecarled entry if not found.
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p588
-    def searchid(self, id: Identifier):
-        pass
+    def searchid(self, id: Identifier) -> Identifier:
+        result = self.sections[self.top].get(id.name)
+        if result is not None:
+            return result
+        else:
+            error(104)  # identifier not declared
+            return None  # eventually return a special undeclared entry
 
     # Search for an identifier in the current section
+    # Returns nil if not found
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p575
     def searchsection(self, id: Identifier) -> Identifier:
         return self.sections[self.top].get(id.name)
 
-    # gonna want push and ppop sections
+    # gonna want push and pop sections
