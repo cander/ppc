@@ -142,9 +142,9 @@ error_list = []
 
 # Record an error
 # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p338
-def error(ferrnr: int, column_position: int):
+def error(ferrnr: int, column_position: int = None):
     if column_position is not None:
-        last_column = column_position
+        column_position = last_column
     # currently just use a tuple to capture an error - could be a class.
     # We're allowing errors in a line to grow unbounded rather than limit to 10
     error_list.append((ferrnr, last_column))

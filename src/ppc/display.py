@@ -1,4 +1,5 @@
 
+from ppc.errors import error
 from enum import Enum, auto
 
 class IdClass(Enum):
@@ -40,8 +41,7 @@ class Display:
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p551
     def enterid(self, id: Identifier):
         if id.name in self.sections[self.top]:
-            # error - identifier already exists in this section
-            pass
+            error(101)  # duplicate identifier
         else:
             self.sections[self.top][id.name] = id
 
