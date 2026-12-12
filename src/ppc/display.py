@@ -16,6 +16,7 @@ class IdKind(Enum):
 
 
 # maybe Identifier should be declared somewhere else
+# might want to have subclasses for different kinds of identifiers
 class Identifier:
     # not sure how many more attributes we need
     # I see next and vlevel, but might not need next - maybe just local to
@@ -49,12 +50,14 @@ class Display:
     # Returns a special undecarled entry if not found.
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p588
     def searchid(self, id: Identifier) -> Identifier:
-        result = self.sections[self.top].get(id.name)
-        if result is not None:
-            return result
-        else:
-            error(104)  # identifier not declared
-            return None  # eventually return a special undeclared entry
+        for section in self.sections[::-1]:
+            result = section.get(id.name)
+            if result is not None:
+                return result
+
+        # No luck - return a special undeclared entry
+        error(104)  # identifier not declared
+        return None  # eventually return a special undeclared entry
 
     # Search for an identifier in the current section
     # Returns nil if not found
@@ -63,3 +66,12 @@ class Display:
         return self.sections[self.top].get(id.name)
 
     # gonna want push and pop sections
+
+    def push_section(self):
+        self.sections.append({})
+        self.top += 1
+
+    def pop_section(self):
+        assert len(self.sections) > 1
+        self.sections.pop()
+        self.top -= 1
