@@ -5,17 +5,20 @@ import ppc.errors
 from test_helpers import check_error, check_no_errors
 
 
+# Create a Display and put an Identifier in it
 def display():
     ppc.errors.reset_error_list()  # reset errors before creating a new lexer
-    return Display()
+    result =  Display()
+    result.enterid(Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0))
+    return result
 
 class TestDisplay:
     def test_enterid(self):
         d = Display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id1)
+        id = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        d.enterid(id)
 
-        found = d.searchsection(id1)
+        found = d.searchsection(id)
         assert found is not None
         assert found.name == "x"
         assert found.id_class == IdClass.VARS
@@ -24,8 +27,6 @@ class TestDisplay:
 
     def test_enterid_duplicate(self):
         d = display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id1)
         id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
         d.enterid(id2)
 
@@ -33,26 +34,25 @@ class TestDisplay:
         
     def test_searchsection_not_found(self):
         d = Display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        id = Identifier("y", IdClass.VARS, IdKind.ACTUAL, 0)
 
-        found = d.searchsection(id1)
+        found = d.searchsection(id)
         assert found is None
 
     def test_searchsection_not_found_on_top(self):
         d = Display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id1)
         d.push_section()
+        id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
 
-        found = d.searchsection(id1)
+        found = d.searchsection(id2)
         assert found is None
 
     def test_seachid_simple(self):
         d = Display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id1)
+        id = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        d.enterid(id)
 
-        found = d.searchid(id1)
+        found = d.searchid(id)
         assert found is not None
         assert found.name == "x"
         assert found.id_class == IdClass.VARS
@@ -61,16 +61,14 @@ class TestDisplay:
 
     def test_searchid_not_found(self):
         d = display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        id = Identifier("y", IdClass.VARS, IdKind.ACTUAL, 0)
 
-        found = d.searchid(id1)
+        found = d.searchid(id)
         assert found is None # eventually not None
         check_error(104)  # identifier not declared
 
     def test_searchid_different_sections(self):
         d = Display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id1)
         d.push_section()
         id2 = Identifier("x", IdClass.KONST, IdKind.ACTUAL, 0)
         d.enterid(id2)
@@ -84,8 +82,6 @@ class TestDisplay:
 
     def test_enterid_different_sections(self):
         d = display()
-        id1 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id1)
         d.push_section()
         id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
         d.enterid(id2)
