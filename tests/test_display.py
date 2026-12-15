@@ -18,7 +18,7 @@ class TestDisplay:
         id = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
         d.enterid(id)
 
-        found = d.searchsection(id)
+        found = d.searchsection("x")
         assert found is not None
         assert found.name == "x"
         assert found.id_class == IdClass.VARS
@@ -34,9 +34,8 @@ class TestDisplay:
         
     def test_searchsection_not_found(self):
         d = Display()
-        id = Identifier("y", IdClass.VARS, IdKind.ACTUAL, 0)
 
-        found = d.searchsection(id)
+        found = d.searchsection("y")
         assert found is None
 
     def test_searchsection_not_found_on_top(self):
@@ -44,15 +43,13 @@ class TestDisplay:
         d.push_section()
         id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
 
-        found = d.searchsection(id2)
+        found = d.searchsection("x")
         assert found is None
 
     def test_seachid_simple(self):
-        d = Display()
-        id = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
-        d.enterid(id)
+        d = display()
 
-        found = d.searchid(id)
+        found = d.searchid("x", {IdClass.VARS})
         assert found is not None
         assert found.name == "x"
         assert found.id_class == IdClass.VARS
@@ -61,11 +58,17 @@ class TestDisplay:
 
     def test_searchid_not_found(self):
         d = display()
-        id = Identifier("y", IdClass.VARS, IdKind.ACTUAL, 0)
 
-        found = d.searchid(id)
+        found = d.searchid("y", {IdClass.VARS})
         assert found is None # eventually not None
         check_error(104)  # identifier not declared
+
+    def test_searchid_wrong_class(self):
+        d = display()
+
+        found = d.searchid("x", {IdClass.KONST})
+        assert found is None # eventually not None
+        check_error(103)  # identifier not right class
 
     def test_searchid_different_sections(self):
         d = Display()
@@ -73,7 +76,7 @@ class TestDisplay:
         id2 = Identifier("x", IdClass.KONST, IdKind.ACTUAL, 0)
         d.enterid(id2)
 
-        found = d.searchid(id2)
+        found = d.searchid("x", {IdClass.KONST})
         assert found is not None
         assert found.name == "x"
         assert found.id_class == IdClass.KONST

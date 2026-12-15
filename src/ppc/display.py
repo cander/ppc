@@ -31,11 +31,14 @@ class Identifier:
         self.id_kind = id_kind
         self.vlevel = vlevel
 
+    def __str__(self):
+        return f"Identifier(\"{self.name}\", {self.id_class}, {self.id_kind}, vlevel={self.vlevel})"
+
 # Table of known identifiers, called the display in the code
 class Display:
     # The display is a stack of sections, each section is a dictionary of identifiers.
     def __init__(self):
-        self.top = 0    # needed?
+        self.top = 0    # needed? trying not to use it
         self.sections = [ {}] # each section is a dict
 
     # Enter an identifier into the current section
@@ -44,16 +47,25 @@ class Display:
         if id.name in self.sections[self.top]:
             error(101)  # duplicate identifier
         else:
-            self.sections[self.top][id.name] = id
+            self.sections[-1][id.name] = id
 
     # Search for an Id in all of the sections of the display.
+    # Original implementation uses the global id to hold the name
+    # to search for. It uses an output parameter for the result,
+    # but we'll just return an object reference.
     # Returns a special undecarled entry if not found.
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p588
-    def searchid(self, id: Identifier) -> Identifier:
+    def searchid(self, id: str, id_class: set) -> Identifier:
         for section in self.sections[::-1]:
-            result = section.get(id.name)
+            result = section.get(id)
+            # check class of id
             if result is not None:
-                return result
+                if result.id_class in id_class:
+                    return result
+                else:
+                    error(103)  # identifier not right class
+                    # want to break out of loop, but dont want error(104) below
+                    return None # for now
 
         # No luck - return a special undeclared entry
         error(104)  # identifier not declared
@@ -61,16 +73,19 @@ class Display:
 
     # Search for an identifier in the current section
     # Returns nil if not found
+    # The original uses the global id to hold the name to search for
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p575
-    def searchsection(self, id: Identifier) -> Identifier:
-        return self.sections[self.top].get(id.name)
+    def searchsection(self, id: str) -> Identifier:
+        return self.sections[-1].get(id)
 
-    # gonna want push and pop sections
-
+    # Push a new section onto the display stack. In the original
+    # implementation, this is just incrementing the top index.
     def push_section(self):
         self.sections.append({})
         self.top += 1
 
+    # Pop the top section off the display stack.
+    # In the original, this is decrementing the top index
     def pop_section(self):
         assert len(self.sections) > 1
         self.sections.pop()
