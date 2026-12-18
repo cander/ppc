@@ -65,6 +65,13 @@ class FuncId(Identifier):
         super().__init__(name, IdClass.FUNC)
 
 
+undef_type = TypeId("       ")
+undef_const = ConstId("       ")
+undef_var = VarId("       ", IdKind.ACTUAL, 0)
+undef_field = FieldId("       ")
+undef_proc = ProcId("       ")
+undef_func = FuncId("       ")
+
 # Table of known identifiers, called the display in the code
 class Display:
     # The display is a stack of sections, each section is a dictionary of identifiers.
@@ -99,9 +106,21 @@ class Display:
                     # want to break out of loop, but dont want error(104) below
                     return None # for now
 
-        # No luck - return a special undeclared entry
+        # No luck 
         error(104)  # identifier not declared
-        return None  # eventually return a special undeclared entry
+        # Return a special undeclared entry rather than None
+        if IdClass.TYPES in id_class:
+            return undef_type
+        elif IdClass.KONST in id_class:
+            return undef_const
+        elif IdClass.VARS in id_class:
+            return undef_var
+        elif IdClass.FIELD in id_class:
+            return undef_field
+        elif IdClass.PROC in id_class:
+            return undef_proc
+        elif IdClass.FUNC in id_class:
+            return undef_func
 
     # Search for an identifier in the current section
     # Returns nil if not found

@@ -56,10 +56,12 @@ class TestDisplay:
         assert found.vlevel == 0
 
     def test_searchid_not_found(self):
+        from ppc.display import undef_var
         d = display()
 
         found = d.searchid("y", {IdClass.VARS})
-        assert found is None # eventually not None
+        assert found is not None
+        assert found == undef_var
         check_error(104)  # identifier not declared
 
     def test_searchid_wrong_class(self):
