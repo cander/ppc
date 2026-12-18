@@ -1,6 +1,6 @@
 import pytest
 
-from ppc.display import Identifier, IdClass, IdKind, Display
+from ppc.display import ConstId, Identifier, VarId, IdClass, IdKind, Display
 import ppc.errors
 from test_helpers import check_error, check_no_errors
 
@@ -9,13 +9,13 @@ from test_helpers import check_error, check_no_errors
 def display():
     ppc.errors.reset_error_list()  # reset errors before creating a new lexer
     result =  Display()
-    result.enterid(Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0))
+    result.enterid(VarId("x", IdKind.ACTUAL, 0))
     return result
 
 class TestDisplay:
     def test_enterid(self):
         d = Display()
-        id = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        id = VarId("x", IdKind.ACTUAL, 0)
         d.enterid(id)
 
         found = d.searchsection("x")
@@ -27,7 +27,7 @@ class TestDisplay:
 
     def test_enterid_duplicate(self):
         d = display()
-        id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        id2 = VarId("x", IdKind.ACTUAL, 0)
         d.enterid(id2)
 
         check_error(101)  # duplicate identifier
@@ -41,7 +41,6 @@ class TestDisplay:
     def test_searchsection_not_found_on_top(self):
         d = Display()
         d.push_section()
-        id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
 
         found = d.searchsection("x")
         assert found is None
@@ -73,20 +72,18 @@ class TestDisplay:
     def test_searchid_different_sections(self):
         d = Display()
         d.push_section()
-        id2 = Identifier("x", IdClass.KONST, IdKind.ACTUAL, 0)
+        id2 = ConstId("x")
         d.enterid(id2)
 
         found = d.searchid("x", {IdClass.KONST})
         assert found is not None
         assert found.name == "x"
         assert found.id_class == IdClass.KONST
-        assert found.id_kind == IdKind.ACTUAL
-        assert found.vlevel == 0
 
     def test_enterid_different_sections(self):
         d = display()
         d.push_section()
-        id2 = Identifier("x", IdClass.VARS, IdKind.ACTUAL, 0)
+        id2 = VarId("x", IdKind.ACTUAL, 0)
         d.enterid(id2)
 
         check_no_errors()

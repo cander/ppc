@@ -24,15 +24,28 @@ class Identifier:
     # the level might just be the depths of the display, so it
     # might not need to be stored in the identifier itself.
     # Or, it's needed for code gen to find a variable 
-    def __init__(self, name: str, id_class: IdClass, id_kind: IdKind,
-                 vlevel: int):
+    def __init__(self, name: str, id_class: IdClass):
         self.name = name
         self.id_class = id_class
+
+    def __str__(self):
+        return f"Identifier(\"{self.name}\", {self.id_class})"
+
+# The original code uses a variant record based on the id klass. We'll
+# create subclasses for this, each with its own specific attributes. The
+# id_class (nee klass) is possibly not even needed in Python with separate
+# subclasses.
+class ConstId(Identifier):
+    def __init__(self, name: str):
+        super().__init__(name, IdClass.KONST)
+
+class VarId(Identifier):
+    def __init__(self, name: str, id_kind: IdKind, vlevel: int):
+        super().__init__(name, IdClass.VARS)
         self.id_kind = id_kind
         self.vlevel = vlevel
 
-    def __str__(self):
-        return f"Identifier(\"{self.name}\", {self.id_class}, {self.id_kind}, vlevel={self.vlevel})"
+
 
 # Table of known identifiers, called the display in the code
 class Display:
@@ -54,6 +67,7 @@ class Display:
     # to search for. It uses an output parameter for the result,
     # but we'll just return an object reference.
     # Returns a special undecarled entry if not found.
+    # Also, original code leaves disx set - might need to save that on Display
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p588
     def searchid(self, id: str, id_class: set) -> Identifier:
         for section in self.sections[::-1]:
