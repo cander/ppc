@@ -35,6 +35,10 @@ class Identifier:
 # create subclasses for this, each with its own specific attributes. The
 # id_class (nee klass) is possibly not even needed in Python with separate
 # subclasses.
+class TypeId(Identifier):
+    def __init__(self, name: str):
+        super().__init__(name, IdClass.TYPES)
+
 class ConstId(Identifier):
     def __init__(self, name: str):
         super().__init__(name, IdClass.KONST)
@@ -45,6 +49,20 @@ class VarId(Identifier):
         self.id_kind = id_kind
         self.vlevel = vlevel
 
+class FieldId(Identifier):
+    def __init__(self, name: str):
+        super().__init__(name, IdClass.FIELD)
+        self.fldaddr = 0 # TBD
+
+# procedure and function identifiers seem to be structurally
+# the same. Maybe just one subclass for them?
+class ProcId(Identifier):
+    def __init__(self, name: str):
+        super().__init__(name, IdClass.PROC)
+
+class FuncId(Identifier):
+    def __init__(self, name: str):
+        super().__init__(name, IdClass.FUNC)
 
 
 # Table of known identifiers, called the display in the code
