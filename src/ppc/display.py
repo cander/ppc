@@ -87,7 +87,7 @@ class Label:
 class Section:
     def __init__(self):
         self.identifiers = {}
-        self.labels = []
+        self.labels = {}
 
     def contains_id(self, id: str) -> bool:
         return id in self.identifiers
@@ -97,6 +97,17 @@ class Section:
 
     def get_id(self, id: str) -> Identifier:
         return self.identifiers.get(id)
+
+    # try to insert a label.
+    # Return false if it already exists
+    # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p1393
+    def insert_label(self, labval: int, labname: int) -> bool:
+        if labval in self.labels:
+            # should this call error directly?
+            return False
+        else:
+            self.labels[labval] = Label(labval, labname)
+            return True
 
 # Table of known identifiers, called the display in the code
 # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p250
@@ -156,6 +167,9 @@ class Display:
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p575
     def searchsection(self, id: str) -> Identifier:
         return self.sections[-1].get_id(id)
+
+    def insert_label(self, labval: int, labname: int) -> bool:
+        return self.sections[-1].insert_label(labval, labname)
 
     # Push a new section onto the display stack. In the original
     # implementation, this is just incrementing the top index.

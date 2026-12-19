@@ -97,3 +97,31 @@ class TestDisplay:
         # try to pop the section
         with pytest.raises(AssertionError):
             d.pop_section()
+
+    def test_insert_label_ok(self):
+        d = Display()
+        result = d.insert_label(1, 100)
+
+        assert result == True
+        # peek inside Dispaly and section - gross
+        assert 1 in d.sections[-1].labels
+
+    def test_insert_label_duplicate(self):
+        d = Display()
+        d.insert_label(1, 100)
+        result = d.insert_label(1, 100)
+
+        assert result == False
+        # peek inside Dispaly and section - gross
+        assert len(d.sections[-1].labels) == 1
+
+    def test_insert_label_different_sections(self):
+        d = Display()
+        d.insert_label(1, 100)
+        d.push_section()
+        result = d.insert_label(1, 200)
+
+        assert result == True
+        # peek inside Dispaly and section - gross
+        assert 1 in d.sections[-1].labels
+        assert len(d.sections[-1].labels) == 1
