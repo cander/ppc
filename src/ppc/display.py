@@ -18,12 +18,11 @@ class IdKind(Enum):
 # maybe Identifier should be declared somewhere else
 # might want to have subclasses for different kinds of identifiers
 class Identifier:
-    # not sure how many more attributes we need
-    # I see next and vlevel, but might not need next - maybe just local to
-    # where ids are created b/c type is found later in declaration.
-    # the level might just be the depths of the display, so it
-    # might not need to be stored in the identifier itself.
-    # Or, it's needed for code gen to find a variable 
+    # not sure how many more attributes we need in base class
+    # There is a next field that points to another Identifier in a linked
+    # list. I'll see if I can make do with a list of ids.
+    # idtype is a pointer to a structure, which is a variant record that
+    # describes the type of the id.
     def __init__(self, name: str, id_class: IdClass):
         self.name = name
         self.id_class = id_class
@@ -72,20 +71,49 @@ undef_field = FieldId("       ")
 undef_proc = ProcId("       ")
 undef_func = FuncId("       ")
 
+
+# Information about a label in a block
+# https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p184
+class Label:
+    def __init__(self, labval: int, labname: int):
+        self.labval = labval
+        self.labname = labname
+        self.defined = False
+
+# The book refers to a block in the symbol tables as a section.
+# These are the records in the display, although they aren't named.
+# More elements to follow.
+# https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p252
+class Section:
+    def __init__(self):
+        self.identifiers = {}
+        self.labels = []
+
+    def contains_id(self, id: str) -> bool:
+        return id in self.identifiers
+
+    def insert_id(self, id: Identifier):
+        self.identifiers[id.name] = id
+
+    def get_id(self, id: str) -> Identifier:
+        return self.identifiers.get(id)
+
 # Table of known identifiers, called the display in the code
+# https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p250
 class Display:
     # The display is a stack of sections, each section is a dictionary of identifiers.
     def __init__(self):
         self.top = 0    # needed? trying not to use it
-        self.sections = [ {}] # each section is a dict
+        self.sections = [ Section() ] # list of Sections
 
     # Enter an identifier into the current section
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p551
     def enterid(self, id: Identifier):
-        if id.name in self.sections[self.top]:
+        top = self.sections[-1]
+        if top.contains_id(id.name):
             error(101)  # duplicate identifier
         else:
-            self.sections[-1][id.name] = id
+            top.insert_id(id)
 
     # Search for an Id in all of the sections of the display.
     # Original implementation uses the global id to hold the name
@@ -96,7 +124,7 @@ class Display:
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p588
     def searchid(self, id: str, id_class: set) -> Identifier:
         for section in self.sections[::-1]:
-            result = section.get(id)
+            result = section.get_id(id)
             # check class of id
             if result is not None:
                 if result.id_class in id_class:
@@ -127,12 +155,12 @@ class Display:
     # The original uses the global id to hold the name to search for
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p575
     def searchsection(self, id: str) -> Identifier:
-        return self.sections[-1].get(id)
+        return self.sections[-1].get_id(id)
 
     # Push a new section onto the display stack. In the original
     # implementation, this is just incrementing the top index.
     def push_section(self):
-        self.sections.append({})
+        self.sections.append(Section())
         self.top += 1
 
     # Pop the top section off the display stack.
