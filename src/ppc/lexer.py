@@ -63,6 +63,7 @@ import ppc.errors as errors
 class Lexer:
     def __init__(self, lexer_input):
         self.lexer_input = lexer_input
+        self.curr_sy = None
 
     # wrappers around FileInput to reduce Demeter violations
     def nextch(self):
@@ -90,12 +91,15 @@ class Lexer:
     def peekch(self):
         return self.lexer_input.peekch()
 
+    # The original code stores the symbol in the global sy.
+    # We return it from this function and cache it in curr_sy
     # https://homepages.cwi.nl/~steven/pascal/book/1lexical.html#insymbol
     def insymbol(self) -> Symbol:
         self.skip_whitespace()
         # check for EOF here? Probably
         if self.at_eof():
-            return None
+            self.curr_sy = None
+            return self.curr_sy
 
         # try to keep context for errors that happen. The original code
         # has a glboal call chcnt. We're restricted outside the lexer
@@ -105,26 +109,28 @@ class Lexer:
         # see https://homepages.cwi.nl/~steven/pascal/book/9program.html#chartypes
         ch = self.current_char()
         if ch.isalpha():
-            sym = self.keyword_or_ident()
-            # just return?
-            return sym
+            self.curr_sy = self.keyword_or_ident()
+            return self.curr_sy
         elif ch.isdigit():
-            sym = self.number_literal()
-            return sym
+            self.curr_sy = self.number_literal()
+            return self.curr_sy
         # quote
         elif ch == "'":
-            return self.string_or_character_literal()
+            self.curr_sy = self.string_or_character_literal()
+            return self.curr_sy
         # operators/symbols - special characters
         # want to find left paren but we don't need to worry about comments
         # maybe handle that below
         elif ch in ':.+ - */()=,[]^;<>':
-            return self.symbol_operator(ch)
+            self.curr_sy = self.symbol_operator(ch)
+            return self.curr_sy
         else:
             # not sure if this is the right way to handle this
             self.error(200) # unknown character
             self.nextch() # skip the character
             print(f"insymbol: Unexpected character: {ch} found")
-            return None
+            self.curr_sy = None
+            return self.curr_sy
 
     def skip_whitespace(self):
         while not self.at_eof():

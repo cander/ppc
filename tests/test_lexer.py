@@ -100,6 +100,7 @@ class TestLexer:
 
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "cat"
+        assert l.curr_sy == sy
 
         li.nextch()   # kinda lame that we reach into li to advance
 
@@ -113,6 +114,7 @@ class TestLexer:
         sy = l.insymbol()
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "ify"
+        assert l.curr_sy == sy
 
     def test_keyword_or_ident_directly(self):
         # arguably shouldn't test this, but that's how I started
@@ -142,37 +144,44 @@ class TestLexer:
         sy = l.insymbol()
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "a"
+        assert sy == l.curr_sy
 
         sy = l.insymbol()
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "b"
+        assert sy == l.curr_sy
 
         sy = l.insymbol()
         assert sy.type == SymType.IDENTIFIER
         assert sy.str_value == "c"
+        assert sy == l.curr_sy
 
     def test_simple_string(self):
         l = lexer("'hello'")
         sy = l.insymbol()
         assert sy.type == SymType.STRINGCONST
         assert sy.str_value == "hello"
+        assert sy == l.curr_sy
 
     def test_string_with_embedded_quotes(self):
         l = lexer("'''hello'''")
         sy = l.insymbol()
         assert sy.type == SymType.STRINGCONST
         assert sy.str_value == "'hello'"
+        assert sy == l.curr_sy
 
     def test_unclosed_string(self):
         l = lexer("'hello")
         sy = l.insymbol()
         assert sy is None
+        assert l.curr_sy is None
         check_error(202)  # string constant must not exceed source line
 
     def test_empty_string(self):
         l = lexer("''")
         sy = l.insymbol()
         assert sy is None
+        assert l.curr_sy is None
         check_error(205)  # zero-length string
 
     def test_integer_literal(self):
@@ -181,6 +190,7 @@ class TestLexer:
         assert sy.type == SymType.INTCONST
         assert sy.str_value == "12345"
         assert sy.actual_value == 12345
+        assert sy == l.curr_sy
 
     def test_integer_literal_in_range(self):
         l = lexer("12..34 ")
@@ -188,6 +198,7 @@ class TestLexer:
         assert sy.type == SymType.INTCONST
         assert sy.str_value == "12"
         assert sy.actual_value == 12
+        assert sy == l.curr_sy
         # the next two characters are ".."
         assert l.current_char() == '.'
         assert l.peekch() == '.'
@@ -198,10 +209,12 @@ class TestLexer:
         assert sy.type == SymType.REALCONST
         assert sy.str_value == "123.45"
         assert sy.actual_value == 123.45
+        assert sy == l.curr_sy
 
         # must include a digit after the decimal point to be a real number
         sy = l.insymbol()
         assert sy is None
+        assert l.curr_sy is None
         check_error(201)  # error in real constant
 
     def test_real_literal_with_exponent(self):
@@ -210,20 +223,24 @@ class TestLexer:
         assert sy.type == SymType.REALCONST
         assert sy.str_value == "123.45e-6"
         assert sy.actual_value == 0.00012345
+        assert sy == l.curr_sy
 
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST
         assert sy.str_value == "67e+3"
         assert sy.actual_value == 67000
+        assert sy == l.curr_sy
 
         # 13e
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST  # details of real are undefined,
+        assert sy == l.curr_sy
         check_error(201)  # error in real constant
 
         # 66.6e+
         sy = l.insymbol()
         assert sy.type == SymType.REALCONST  # details of real are undefined,
+        assert sy == l.curr_sy
         assert ppc.errors.error_count() == 2 # same error no
 
 from ppc.symbol import Operator, SymType
@@ -242,71 +259,86 @@ class TestLexerSymbols:
         l = lexer(": ")
         sy = l.insymbol()
         assert sy.type == SymType.COLON
+        assert sy == l.curr_sy
 
     def test_colon_equals(self):
         l = lexer(":= ")
         sy = l.insymbol()
         assert sy.type == SymType.BECOMES   
+        assert sy == l.curr_sy
 
     def test_dot_dot_range(self):
         l = lexer(".. ")
         sy = l.insymbol()
         assert sy.type == SymType.COLON
+        assert sy == l.curr_sy
 
     def test_dot_something_else(self):
         l = lexer(".x ")
         sy = l.insymbol()
         assert sy.type == SymType.PERIOD
+        assert sy == l.curr_sy
 
     def test_star(self):
         l = lexer("* ")
         sy = l.insymbol()
         checksymop(sy, SymType.MULOP, Operator.MUL)
+        assert sy == l.curr_sy
 
     def test_slash(self):
         l = lexer("/ ")
         sy = l.insymbol()
         checksymop(sy, SymType.MULOP, Operator.RDIV)
+        assert sy == l.curr_sy
 
     def test_plus(self):
         l = lexer("+ ")
         sy = l.insymbol()
         checksymop(sy, SymType.ADDOP, Operator.PLUS)
+        assert sy == l.curr_sy
 
     def test_minus(self):
         l = lexer("- ")
         sy = l.insymbol()
         checksymop(sy, SymType.ADDOP, Operator.MINUS)
+        assert sy == l.curr_sy
 
     def test_less_than(self):
         l = lexer("< ")
         sy = l.insymbol()
         checksymop(sy, SymType.RELOP, Operator.LTOP)
+        assert sy == l.curr_sy
 
     def test_not_equal(self):
         l = lexer("<> ")
         sy = l.insymbol()
         checksymop(sy, SymType.RELOP, Operator.NEOP)
+        assert sy == l.curr_sy
 
     def test_less_than_equal(self):
         l = lexer("<= ")
         sy = l.insymbol()
         checksymop(sy, SymType.RELOP, Operator.LEOP)
+        assert sy == l.curr_sy
 
     def test_greater_than(self):
         l = lexer("> >= ")
         sy = l.insymbol()
         checksymop(sy, SymType.RELOP, Operator.GTOP)
+        assert sy == l.curr_sy
 
         sy = l.insymbol()
         checksymop(sy, SymType.RELOP, Operator.GEOP)
+        assert sy == l.curr_sy
 
     def test_lparen(self):
         l = lexer("(8 ")
         sy = l.insymbol()
         checksymop(sy, SymType.LPARENT, Operator.NOOP)
+        assert sy == l.curr_sy
 
     def test_rparen(self):
         l = lexer(") ")
         sy = l.insymbol()
         checksymop(sy, SymType.RPARENT, Operator.NOOP)
+        assert sy == l.curr_sy
