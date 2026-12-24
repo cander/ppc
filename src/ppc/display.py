@@ -109,6 +109,9 @@ class Section:
             self.labels[labval] = Label(labval, labname)
             return True
 
+    def has_label(self, labval: int):
+        return labval in self.labels
+
 # Table of known identifiers, called the display in the code
 # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p250
 class Display:
@@ -170,6 +173,9 @@ class Display:
 
     def insert_label(self, labval: int, labname: int) -> bool:
         return self.sections[-1].insert_label(labval, labname)
+
+    def has_label(self, labval: int):
+        return self.sections[-1].has_label(labval)
 
     # Push a new section onto the display stack. In the original
     # implementation, this is just incrementing the top index.
