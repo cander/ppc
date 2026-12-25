@@ -15,12 +15,12 @@ def newParser(input: str):
 
     return Parser(lexer, display)
 
-class TestDeclarations:
-    def test_label_declaration(self):
+class TestLabelDeclarations:
+    def test_single_declaration(self):
         parser = newParser("label 1;")
         assert parser.lexer.curr_sy.type == SymType.LABELSY
         assert parser.sy_type() == SymType.LABELSY
-        parser.block()
+        parser.block(set())
 
         assert parser.display.has_label(1)
 
@@ -28,6 +28,29 @@ class TestDeclarations:
         parser = newParser("label meow;")
         assert parser.lexer.curr_sy.type == SymType.LABELSY
         assert parser.sy_type() == SymType.LABELSY
-        parser.block()
+        parser.block(set())
 
         check_error(15)
+
+    def test_multiple_declarations(self):
+        parser = newParser("label 1, 2;")
+        parser.block(set())
+        assert parser.display.has_label(1)
+        assert parser.display.has_label(2)
+
+    def test_missing_comma(self):
+        parser = newParser("label 1 2;")
+        parser.block(set())
+
+        check_error(6)
+        assert parser.display.has_label(1)
+        # should skip to semicolon and swallow it
+        assert parser.sy_type() != SymType.INTCONST
+        assert parser.sy_type() != SymType.SEMICOLON
+
+    def test_missing_semicolon(self):
+        parser = newParser("label 1 meow")
+        parser.block(set())
+        check_error(14)
+        assert parser.display.has_label(1)
+

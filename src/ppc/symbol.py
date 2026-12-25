@@ -167,6 +167,7 @@ character_to_operator = {
     '(' : Operator.NOOP,
     ')' : Operator.NOOP,
     ';' : Operator.NOOP,
+    ',' : Operator.NOOP,
 }
 
 class Symbol:

@@ -268,6 +268,7 @@ class Lexer:
                 # if either lookup fails we'lll get KeyError, which means a bug
                 sy = character_to_sym[ch]
                 op = character_to_operator[ch]
+                self.nextch() # swallow the character
                 return OperatorSymbol(ch, sy, op)
                 # print(f"Unexpected character: {ch} found in symb_operator")
 
