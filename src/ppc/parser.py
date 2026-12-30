@@ -7,6 +7,7 @@ class Parser:
     def __init__(self, lexer, display):
         self.lexer = lexer
         self.display = display
+        self._intlabel = 0
         self.lexer.insymbol() # not sure if we should always do this
 
     # https://homepages.cwi.nl/~steven/pascal/book/pcom.html#p3566
@@ -30,13 +31,17 @@ class Parser:
         # if sy = constsy then
         #   begin insymbol; constdeclaration end;
 
+    def genlabel(self):
+        self._intlabel = self._intlabel + 1
+        return self._intlabel
+
     def labeldeclaration(self, fsys):
         syms = fsys.union({SymType.COMMA,SymType.SEMICOLON})
         done = False
         while not done:
             if self.sy_type() == SymType.INTCONST:
                 labval = int(self.lexer.curr_sy.actual_value)
-                lbname = 69 # should be genlabel()
+                lbname = self.genlabel()
                 self.display.insert_label(labval, lbname)
                 self.lexer.insymbol()
             else:
